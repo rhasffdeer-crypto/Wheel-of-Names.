@@ -105,7 +105,33 @@
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.6); pointer-events: none; z-index: 5;
     }
 
-    /* FULLSCREEN */
+    /* FULLSCREEN BUTTON & STYLES */
+    .fullscreen-exit-btn {
+      display: none;
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10001;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
+      align-items: center;
+      gap: 6px;
+    }
+    .fullscreen-exit-btn:hover {
+      background: rgba(225, 29, 72, 0.85);
+      border-color: #f43f5e;
+    }
+
+    body.is-fullscreen .fullscreen-exit-btn { display: flex; }
     body.is-fullscreen .navbar, body.is-fullscreen .sidebar { display: none !important; }
     body.is-fullscreen .wheel-container {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 9999; padding: 0;
@@ -178,12 +204,24 @@
       .spin-btn-center { width: 55px; height: 55px; }
       .sidebar { width: 100%; flex: 1; border-left: none; border-top: 1px solid var(--border-color); }
       .editor-container { min-height: 180px; }
+      
+      .fullscreen-exit-btn {
+        top: 12px;
+        right: 12px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
     }
   </style>
 </head>
 <body>
 
   <canvas id="confettiCanvas"></canvas>
+
+  <!-- ปุ่มออกจากเต็มจอ (จะปรากฏเฉพาะเมื่ออยู่ในโหมดเต็มจอเท่านั้น) -->
+  <button class="fullscreen-exit-btn" onclick="toggleFullscreen()">
+    ✕ <span class="lang-txt" data-th="ออกจากเต็มจอ" data-en="Exit Fullscreen">ออกจากเต็มจอ</span>
+  </button>
 
   <!-- NAVBAR -->
   <header class="navbar">
@@ -506,13 +544,15 @@
       }
     }
 
-    // ฟัง event เมื่อมีการออกจากโหมด Fullscreen (เช่น กด ESC) เพื่อคืนค่า UI
+    // ฟัง event เมื่อมีการออกจากโหมด Fullscreen (เช่น กด ESC หรือปุ่มย้อนกลับบนมือถือ) เพื่อคืนค่า UI
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
     function handleFullscreenChange() {
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
         document.body.classList.remove('is-fullscreen');
+      } else {
+        document.body.classList.add('is-fullscreen');
       }
     }
 
